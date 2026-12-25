@@ -2,34 +2,106 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Spam Detector</title>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #e8eef5; --panel: #ffffff; --ink: #14213d; --soft: #52607a;
+      --line: #c5d0df; --action: #2447d8; --ham: #12704a; --spam: #b3261e;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #0f1626; --panel: #19233a; --ink: #e9eefb; --soft: #a5b2cc;
+        --line: #33415f; --action: #5573f0; --ham: #55d39b; --spam: #ff8a80;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 3rem 1rem; background: var(--bg); color: var(--ink);
+      font: 1.05rem/1.5 "Atkinson Hyperlegible", system-ui, sans-serif;
+    }
+    main { max-width: 34rem; margin: 0 auto; }
+    h1 { margin: 0 0 .25rem; font-size: 2.4rem; line-height: 1.1; }
+    p { margin: 0 0 1.25rem; color: var(--soft); }
+    textarea {
+      width: 100%; min-height: 8rem; resize: vertical; padding: 1rem;
+      font: inherit; color: var(--ink); background: var(--panel);
+      border: 2px solid var(--line); border-radius: 1.25rem 1.25rem 1.25rem .25rem;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; margin-top: .75rem; }
+    #count { color: var(--soft); font-size: .9rem; }
+    button {
+      font: inherit; font-weight: 700; color: #fff; background: var(--action);
+      border: 0; border-radius: 2rem; padding: .7rem 1.6rem; cursor: pointer;
+    }
+    button:disabled { opacity: .6; cursor: wait; }
+    :focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
+    #result { margin-top: 2rem; font-weight: 700; color: var(--ink); }
+    #result.ham, #result.spam {
+      padding: 1.25rem; background: var(--panel); border: 3px solid;
+      border-radius: .75rem; font-size: 1.4rem;
+    }
+    #result.ham { color: var(--ham); }
+    #result.spam { color: var(--spam); border-style: dashed; }
+  </style>
 </head>
 <body>
-  <h1>Spam Detector</h1>
-  <textarea id="message" rows="5" cols="50" maxlength="1000"></textarea><br>
-  <button id="check">Check</button>
-  <p id="result"></p>
+  <main>
+    <h1>Spam Detector</h1>
+    <p>Paste a text message to check whether it looks like spam.</p>
+
+    <textarea id="message" maxlength="1000" aria-label="Message to check" placeholder="Type or paste a message"></textarea>
+    <div class="row">
+      <span id="count">0 / 1000</span>
+      <button id="check">Check message</button>
+    </div>
+    <p id="result" role="status"></p>
+  </main>
 
   <script>
+    const input = document.getElementById("message");
+    const button = document.getElementById("check");
     const result = document.getElementById("result");
+    const count = document.getElementById("count");
 
-    document.getElementById("check").addEventListener("click", async () => {
-      const message = document.getElementById("message").value.trim();
+    function show(text, kind = "") {
+      result.textContent = text;
+      result.className = kind;
+    }
+
+    input.addEventListener("input", () => {
+      count.textContent = `${input.value.length} / 1000`;
+      show("");
+    });
+
+    button.addEventListener("click", async () => {
+      const message = input.value.trim();
       if (!message) {
-        result.textContent = "Type a message first.";
+        show("Type a message first.");
         return;
       }
+      button.disabled = true;
+      show("Checking...");
       try {
         const response = await fetch("/predict", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message })
         });
-        if (!response.ok) throw new Error("Server error " + response.status);
+        if (!response.ok) throw new Error(`Server error ${response.status}`);
         const data = await response.json();
-        result.textContent = "Prediction: " + data.prediction;
+        if (data.prediction === "spam") {
+          show("Looks like spam. Don't click links or share details.", "spam");
+        } else {
+          show("Looks normal. Still be careful with unexpected requests.", "ham");
+        }
       } catch (error) {
-        result.textContent = error.message;
+        show(`Couldn't check the message. ${error.message}`);
+      } finally {
+        button.disabled = false;
       }
     });
   </script>
