@@ -1,0 +1,70 @@
+{
+  "dataset": {
+    "total_messages": 5574,
+    "train_messages": 4459,
+    "test_messages": 1115,
+    "spam_messages": 747,
+    "ham_messages": 4827
+  },
+  "model_comparison": {
+    "logistic_regression": {
+      "cross_validation_f1_macro_mean": 0.9643913070370769,
+      "cross_validation_f1_macro_std": 0.004098637589447732
+    },
+    "multinomial_naive_bayes": {
+      "cross_validation_f1_macro_mean": 0.9680700635818129,
+      "cross_validation_f1_macro_std": 0.011738788705790934
+    },
+    "linear_svm": {
+      "cross_validation_f1_macro_mean": 0.9723480134081963,
+      "cross_validation_f1_macro_std": 0.002610562558073696
+    }
+  },
+  "selected_model": "linear_svm",
+  "test_accuracy": 0.9901345291479821,
+  "test_f1_macro": 0.9783892265052216,
+  "test_f1_spam": 0.962457337883959,
+  "classification_report": {
+    "ham": {
+      "precision": 0.9917610710607621,
+      "recall": 0.9968944099378882,
+      "f1-score": 0.9943211151264842,
+      "support": 966.0
+    },
+    "spam": {
+      "precision": 0.9791666666666666,
+      "recall": 0.9463087248322147,
+      "f1-score": 0.962457337883959,
+      "support": 149.0
+    },
+    "accuracy": 0.9901345291479821,
+    "macro avg": {
+      "precision": 0.9854638688637143,
+      "recall": 0.9716015673850515,
+      "f1-score": 0.9783892265052216,
+      "support": 1115.0
+    },
+    "weighted avg": {
+      "precision": 0.9900780519982326,
+      "recall": 0.9901345291479821,
+      "f1-score": 0.99006308570125,
+      "support": 1115.0
+    }
+  },
+  "confusion_matrix": {
+    "labels": [
+      "ham",
+      "spam"
+    ],
+    "values": [
+      [
+        963,
+        3
+      ],
+      [
+        8,
+        141
+      ]
+    ]
+  }
+}

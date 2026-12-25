@@ -1,0 +1,6 @@
+venv/
+*.joblib
+sms.zip
+SMSSpamCollection
+readme
+__pycache__/
