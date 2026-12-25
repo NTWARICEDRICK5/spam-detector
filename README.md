@@ -1,6 +1,6 @@
 # SMS Spam Detector
 
-Classifies SMS messages as `spam` or `ham` (not spam) with scikit-learn. You can use it from the command line, through a FastAPI endpoint, or on a simple web page.
+Classifies SMS messages as `spam` or `ham` (not spam) with scikit-learn. You can use it from the command line, through a FastAPI endpoint, on a simple web page, or in Docker.
 
 ## How it works
 
@@ -16,7 +16,10 @@ Classifies SMS messages as `spam` or `ham` (not spam) with scikit-learn. You can
 | `spam.py` | Loads data, trains, evaluates and predicts |
 | `app.py` | FastAPI app: web page and `/predict` endpoint |
 | `index.html` | Web page |
-| `test_spam.py` | Tests |
+| `test_spam.py` | Model tests |
+| `test_app.py` | API tests |
+| `Dockerfile` | Builds the Docker image |
+| `.dockerignore` | Files kept out of the Docker build |
 | `requirements.txt` | Python libraries |
 | `model_metrics.json` | Results of a training run |
 
@@ -64,6 +67,17 @@ uvicorn app:app --reload
 
 `--reload` is for development only.
 
+## Run with Docker
+
+Train the model first, because it is copied into the image. Then:
+
+```bash
+docker build -t spam-detector .
+docker run --rm -p 127.0.0.1:8000:8000 spam-detector
+```
+
+Open http://127.0.0.1:8000/ and press Ctrl+C to stop. Rebuild the image after changing the code, page or model.
+
 ## API
 
 `POST /predict`
@@ -86,7 +100,7 @@ Surrounding spaces are removed. The message must then have 1 to 1000 characters,
 python3 -m unittest -v
 ```
 
-The tests need the dataset.
+The tests need the dataset and a trained model.
 
 ## Results
 
