@@ -1,5 +1,7 @@
 # SMS Spam Detector
 
+[![Tests](https://github.com/NTWARICEDRICK5/spam-detector/actions/workflows/tests.yml/badge.svg)](https://github.com/NTWARICEDRICK5/spam-detector/actions/workflows/tests.yml)
+
 Classifies SMS messages as `spam` or `ham` (not spam) with scikit-learn. You can use it from the command line, through a FastAPI endpoint, on a simple web page, or in Docker.
 
 ## How it works
@@ -20,6 +22,7 @@ Classifies SMS messages as `spam` or `ham` (not spam) with scikit-learn. You can
 | `test_app.py` | API tests |
 | `Dockerfile` | Builds the Docker image |
 | `.dockerignore` | Files kept out of the Docker build |
+| `.github/workflows/tests.yml` | Runs the tests on GitHub |
 | `requirements.txt` | Python libraries |
 | `model_metrics.json` | Results of a training run |
 
@@ -101,6 +104,8 @@ python3 -m unittest -v
 ```
 
 The tests need the dataset and a trained model.
+
+GitHub Actions runs them on every push and pull request: it installs the libraries, downloads the data, trains the model, then runs the tests.
 
 ## Results
 
